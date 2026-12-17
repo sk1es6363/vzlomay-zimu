@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Взломай зиму · квест «Код в снегу»</title>
+<meta name="description" content="Демо-квест PR-проекта «Код в снегу» для IThub Новосибирск">
+<meta name="theme-color" content="#0A0E1A">
+<style>
+:root{--bg:#0A0E1A;--card:#141B30;--line:#1F2842;--lime:#C8FF00;--cyan:#39D0FF;--pink:#FF4D6D;--muted:#8A94B0;--ice:#EAF2FF}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ice);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100%}
+canvas#snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:22px 18px 40px;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:46px;height:46px;border-radius:50%;background:var(--lime);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:17px;flex:none}
+.top h1{font-size:18px;font-weight:800;line-height:1.15}
+.top small{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-top:2px}
+.xp{margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-weight:800;color:var(--lime);font-size:14px;white-space:nowrap}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:16px}
+.prog b{font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.bar{height:10px;border-radius:6px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--lime);border-radius:6px;transition:width .6s cubic-bezier(.2,.9,.3,1.2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 18px;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kick{color:var(--cyan);font-weight:800;font-size:13px;letter-spacing:.08em;margin-bottom:8px}
+.card h2{font-size:24px;line-height:1.15;font-weight:900;margin-bottom:10px}
+.card p{color:#C9D3EA;font-size:16px;line-height:1.45;margin-bottom:14px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0D1324;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--lime);font-size:16px;letter-spacing:.04em;margin-bottom:14px;word-break:break-word}
+input{width:100%;font-size:18px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0D1324;color:var(--ice);outline:none;margin-bottom:12px}
+input:focus{border-color:var(--lime)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;background:var(--lime);color:var(--bg);cursor:pointer;text-align:center;text-decoration:none;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ice);border:1px solid var(--line);margin-top:10px}
+.opts{display:grid;gap:10px}
+.opt{border:1px solid var(--line);background:#0D1324;color:var(--ice);border-radius:14px;padding:14px;font-size:16px;text-align:left;cursor:pointer;font-weight:600}
+.opt.bad{border-color:var(--pink);animation:shake .35s}
+.opt.good{border-color:var(--lime);background:rgba(200,255,0,.12)}
+.msg{min-height:22px;font-size:15px;font-weight:700;margin-top:10px}
+.msg.bad{color:var(--pink)} .msg.good{color:var(--lime)}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.cell{aspect-ratio:1;border-radius:6px;background:#0D1324;border:1px solid var(--line);cursor:pointer;transition:background .15s}
+.cell.on{background:var(--lime);border-color:var(--lime)}
+.hint{color:var(--muted);font-size:13px;margin-top:12px}
+.big{font-size:44px;font-weight:900;color:var(--lime);line-height:1;margin:6px 0 10px}
+.foot{margin-top:auto;padding-top:26px;color:#5C6684;font-size:12px;line-height:1.5;text-align:center}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);background:var(--lime);color:var(--bg);font-weight:900;padding:10px 18px;border-radius:12px;z-index:5;transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.toast.show{transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(5,8,16,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:6}
+.modal.show{display:flex}
+.modal .card{max-width:420px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="toast" id="toast">+100 XP</div>
+<div class="wrap">
+<div class="top">
+<div class="logo">&lt;/&gt;</div>
+<h1>Взломай зиму<small>квест «Код в снегу» · IThub NSK</small></h1>
+<div class="xp" id="xp">0 XP</div>
+</div>
+<div class="prog"><b id="plabel">ПРОГРЕСС · 0 / 5</b><div class="bar"><i id="pbar"></i></div></div>
+<div id="stage"></div>
+<div class="foot">Демо-прототип учебного PR-проекта «Код в снегу»<br>Артемьева Александра, группа 9ЦМ-602 · Основы маркетинга<br>Не является официальным сайтом колледжа</div>
+</div>
+<div class="modal" id="modal"><div class="card">
+<div class="kick">ЭТО ДЕМО</div>
+<h2>Запись на Hack Day</h2>
+<p>В настоящей кампании здесь была бы форма записи на финал и день открытых дверей. Это прототип для учебного проекта, поэтому данные не собираются.</p>
+<a class="btn" href="https://ithub.ru" target="_blank" rel="noopener">Сайт IThub</a>
+<button class="btn ghost" onclick="modal.classList.remove('show')">Закрыть</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), stage=$('#stage');
+let lvl=0, xp=0;
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1300)}
+function progress(){$('#plabel').textContent='ПРОГРЕСС · '+Math.min(lvl,5)+' / 5';$('#pbar').style.width=(Math.min(lvl,5)*20)+'%';$('#xp').textContent=xp+' XP'}
+function win(){xp+=100;lvl++;progress();toast('+100 XP · уровень пройден');burst();if(navigator.vibrate)navigator.vibrate(60);setTimeout(render,700)}
+function fail(el,m){const msg=$('#msg');msg.className='msg bad';msg.textContent=m||'Не то. Попробуй ещё';if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
+const levels=[
+()=>`<div class="card"><div class="kick">УРОВЕНЬ 1 / 5 · ШИФР</div>
+<h2>Ты нашёл код в снегу</h2>
+<p>Добро пожаловать в квест. Первый пароль спрятан в двоичном коде. Каждые 8 цифр означают одну букву.</p>
+<div class="code">01001110 01010011 01001011</div>
+<form onsubmit="return check1(event)"><input id="a" autocomplete="off" placeholder="Введи пароль…"><button class="btn">Проверить</button></form>
+<div class="msg" id="msg"></div><div class="hint">Подсказка: это три латинские буквы. Город, в котором ты сейчас.</div></div>`,
+()=>`<div class="card"><div class="kick">УРОВЕНЬ 2 / 5 · ГЕОТОЧКА</div>
+<h2>Где спрятан следующий код?</h2>
+<p>Второй код лежит у станции метро, которая стоит прямо у Оби. Выбери её.</p>
+<div class="opts">${['Площадь Ленина','Речной вокзал','Заельцовская','Октябрьская'].map(o=>`<button class="opt" onclick="check2(this,'${o}')">${o}</button>`).join('')}</div>
+<div class="msg" id="msg"></div></div>`,
+()=>`<div class="card"><div class="kick">УРОВЕНЬ 3 / 5 · МИНИ-КОД</div>
+<h2>Что выведет программа?</h2>
+<p>Студенты IThub пишут на Python с первого курса. Твоя очередь.</p>
+<div class="code">print(2 + 2 * 2)</div>
+<form onsubmit="return check3(event)"><input id="a" inputmode="numeric" autocomplete="off" placeholder="Ответ…"><button class="btn">Проверить</button></form>
+<div class="msg" id="msg"></div><div class="hint">Подсказка: умножение выполняется раньше сложения.</div></div>`,
+()=>`<div class="card"><div class="kick">УРОВЕНЬ 4 / 5 · ДИЗАЙН</div>
+<h2>Собери «глаза» QR-кода</h2>
+<p>Камера узнаёт QR-код по трём большим квадратам в углах. Отметь эти три угла.</p>
+<div class="grid" id="g">${Array.from({length:25},(_,i)=>`<div class="cell" data-i="${i}" onclick="this.classList.toggle('on')"></div>`).join('')}</div>
+<button class="btn" onclick="check4()">Готово</button>
+<div class="msg" id="msg"></div><div class="hint">Подсказка: в одном углу «глаза» нет. Посмотри на любой QR.</div></div>`,
+()=>`<div class="card"><div class="kick">УРОВЕНЬ 5 / 5 · ФИНАЛ</div>
+<h2>Последний замок</h2>
+<p>Код в снегу собран из сетки 21 × 21 модуль. Сколько всего модулей в коде?</p>
+<form onsubmit="return check5(event)"><input id="a" inputmode="numeric" autocomplete="off" placeholder="Число…"><button class="btn">Взломать</button></form>
+<div class="msg" id="msg"></div></div>`,
+()=>`<div class="card"><div class="kick">ЗИМА ВЗЛОМАНА</div>
+<div class="big">${xp} XP</div>
+<h2>Ты в топ-50 игроков 🔓</h2>
+<p>Тебя ждёт финал, Hack Day в IThub Новосибирск: командные задачи, экскурсия по колледжу и день открытых дверей для родителей.</p>
+<button class="btn" onclick="modal.classList.add('show')">Хочу на Hack Day</button>
+<button class="btn ghost" onclick="lvl=0;xp=0;progress();render()">Пройти заново</button></div>`
+];
+function render(){stage.innerHTML=levels[lvl]();const a=$('#a');if(a&&window.innerWidth>700)a.focus()}
+function check1(e){e.preventDefault();norm($('#a').value)==='nsk'?win():fail($('#a'));return false}
+function check2(el,o){if(o==='Речной вокзал'){el.classList.add('good');win()}else{el.classList.add('bad');fail(null,'Эта станция не у реки')}}
+function check3(e){e.preventDefault();norm($('#a').value)==='6'?win():fail($('#a'),'Не то. Вспомни порядок действий');return false}
+function check4(){const on=[...document.querySelectorAll('.cell.on')].map(c=>+c.dataset.i).sort((a,b)=>a-b).join();on==='0,4,20'?win():fail($('#g'),'Не те клетки. Нужны 3 угла')}
+function check5(e){e.preventDefault();norm($('#a').value)==='441'?win():fail($('#a'),'Подсказка: 21 × 21');return false}
+/* pixel snow */
+const cv=$('#snow'),cx=cv.getContext('2d');let flakes=[],bursts=[];
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+size();addEventListener('resize',size);
+for(let i=0;i<70;i++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,s:[2,3,4,6][i%4],v:.3+Math.random()*.9,a:.1+Math.random()*.35});
+function burst(){for(let i=0;i<60;i++)bursts.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*9-2,s:4+Math.random()*6,c:['#C8FF00','#39D0FF','#EAF2FF'][i%3],l:60})}
+(function loop(){cx.clearRect(0,0,innerWidth,innerHeight);
+for(const f of flakes){f.y+=f.v;f.x+=Math.sin(f.y/40)*.3;if(f.y>innerHeight){f.y=-8;f.x=Math.random()*innerWidth}cx.fillStyle=`rgba(234,242,255,${f.a})`;cx.fillRect(f.x,f.y,f.s,f.s)}
+bursts=bursts.filter(b=>b.l-->0);for(const b of bursts){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;cx.globalAlpha=b.l/60;cx.fillStyle=b.c;cx.fillRect(b.x,b.y,b.s,b.s)}cx.globalAlpha=1;
+requestAnimationFrame(loop)})();
+progress();render();
+</script>
+</body>
+</html>
