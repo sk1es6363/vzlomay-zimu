@@ -107,7 +107,7 @@ const levels=[
 <div class="msg" id="msg"></div><div class="hint">Подсказка: в одном углу «глаза» нет. Посмотри на любой QR.</div></div>`,
 ()=>`<div class="card"><div class="kick">УРОВЕНЬ 5 / 5 · ФИНАЛ</div>
 <h2>Последний замок</h2>
-<p>Код в снегу собран из сетки 21 × 21 модуль. Сколько всего модулей в коде?</p>
+<p>Код в снегу собран из сетки 29 × 29 модулей. Сколько всего модулей в коде?</p>
 <form onsubmit="return check5(event)"><input id="a" inputmode="numeric" autocomplete="off" placeholder="Число…"><button class="btn">Взломать</button></form>
 <div class="msg" id="msg"></div></div>`,
 ()=>`<div class="card"><div class="kick">ЗИМА ВЗЛОМАНА</div>
@@ -122,7 +122,7 @@ function check1(e){e.preventDefault();norm($('#a').value)==='nsk'?win():fail($('
 function check2(el,o){if(o==='Речной вокзал'){el.classList.add('good');win()}else{el.classList.add('bad');fail(null,'Эта станция не у реки')}}
 function check3(e){e.preventDefault();norm($('#a').value)==='6'?win():fail($('#a'),'Не то. Вспомни порядок действий');return false}
 function check4(){const on=[...document.querySelectorAll('.cell.on')].map(c=>+c.dataset.i).sort((a,b)=>a-b).join();on==='0,4,20'?win():fail($('#g'),'Не те клетки. Нужны 3 угла')}
-function check5(e){e.preventDefault();norm($('#a').value)==='441'?win():fail($('#a'),'Подсказка: 21 × 21');return false}
+function check5(e){e.preventDefault();norm($('#a').value)==='841'?win():fail($('#a'),'Подсказка: 29 × 29');return false}
 /* pixel snow */
 const cv=$('#snow'),cx=cv.getContext('2d');let flakes=[],bursts=[];
 function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
